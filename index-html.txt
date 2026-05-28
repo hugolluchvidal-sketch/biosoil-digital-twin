@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioSoil Mobile Dashboard - Red Bull Basement World Final</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        soilDark: '#070A0D',
+                        soilGray: '#11161B',
+                        soilCard: '#171E24',
+                        soilGreen: '#1E4620',
+                        soilAccent: '#3A8E41',
+                        chartBlue: '#1D4ED8',
+                        chartBrown: '#5C2D16'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .page-view { display: none !important; }
+        .page-view.active-view { display: flex !important; }
+        .terminal-scroll::-webkit-scrollbar { width: 4px; }
+        .terminal-scroll::-webkit-scrollbar-thumb { background: #1E4620; border-radius: 2px; }
+        .petri-colony { position: absolute; width: 9px; height: 9px; border-radius: 9999px; background: var(--c); opacity: 0; transform: scale(0.3); transition: opacity .6s ease, transform .6s ease; box-shadow: 0 0 4px var(--c); }
+        .petri-colony.active { opacity: 0.95; transform: scale(1); animation: colony-pulse 2s ease-in-out infinite; }
+        @keyframes colony-pulse {
+            0%, 100% { box-shadow: 0 0 4px var(--c), 0 0 10px var(--c); transform: scale(1); }
+            50%      { box-shadow: 0 0 10px var(--c), 0 0 22px var(--c); transform: scale(1.18); }
+        }
+        .petri-grid { background-image: radial-gradient(rgba(58,142,65,0.15) 1px, transparent 1px); background-size: 8px 8px; }
+    </style>
+</head>
+<body class="bg-soilDark text-gray-100 font-sans min-h-screen flex flex-col justify-between overflow-x-hidden p-0 m-0">
+
+    <header class="border-b border-gray-800 bg-soilGray/90 backdrop-blur px-6 py-6 h-28 flex justify-between items-center shrink-0 z-50">
+        <div class="flex flex-col items-center -my-2">
+            <img src="logo-biosoil.png" alt="BioSoil" class="h-28 sm:h-32 w-auto object-contain -my-10 select-none" draggable="false">
+            <span class="text-[10px] sm:text-xs text-gray-400 font-medium tracking-wide">Micro change, Macro impact</span>
+        </div>
+        <div class="text-[9px] bg-soilGreen/20 text-soilAccent px-2.5 py-1 rounded-full border border-soilAccent/30 font-black tracking-wider uppercase flex items-center gap-1.5">
+            Finalist Build
+            <span class="text-sm leading-none" aria-label="Spain">🇪🇸</span>
+        </div>
+    </header>
+
+    <main class="flex-grow w-full max-w-md mx-auto flex items-center justify-center p-4 overflow-hidden">
+
+        <section id="page1" class="page-view active-view w-full bg-soilGray p-6 rounded-2xl border border-gray-800 shadow-2xl flex-col justify-between h-full min-h-[78vh] max-h-[82vh] overflow-y-auto">
+            <div class="space-y-5">
+                <div>
+                    <h2 class="text-xl font-black text-white flex items-center gap-2">
+                        <i class="fa-solid fa-sliders text-soilAccent text-lg"></i> Target Plot
+                    </h2>
+                    <p class="text-gray-400 text-[11px] mt-0.5">Select biochem goals for optimization modeling.</p>
+                </div>
+
+                <div>
+                    <label class="block text-[9px] font-bold text-gray-400 uppercase tracking-wider mb-2">Target Crop Type</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button onclick="setCrop('Vineyards')" id="btn-Vineyards" class="crop-btn bg-soilCard border-2 border-soilAccent py-2.5 px-2 rounded-xl text-[10px] font-bold text-white flex flex-col items-center gap-1.5 transition">
+                            <i class="fa-solid fa-wine-glass text-xs text-soilAccent"></i> Vineyards
+                        </button>
+                        <button onclick="setCrop('Citrus')" id="btn-Citrus" class="crop-btn bg-soilCard border border-gray-800 py-2.5 px-2 rounded-xl text-[10px] font-bold text-gray-400 flex flex-col items-center gap-1.5 transition">
+                            <i class="fa-solid fa-lemon text-xs"></i> Citrus
+                        </button>
+                        <button onclick="setCrop('Olive')" id="btn-Olive" class="crop-btn bg-soilCard border border-gray-800 py-2.5 px-2 rounded-xl text-[10px] font-bold text-gray-400 flex flex-col items-center gap-1.5 transition">
+                            <i class="fa-solid fa-seedling text-xs"></i> Olive
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[9px] font-bold text-gray-400 uppercase tracking-wider mb-2">Core Objective</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="setCategory('Biofertilization')" id="cat-Biofertilization" class="cat-btn w-full text-center bg-soilCard border-2 border-soilAccent py-2.5 px-2 rounded-xl text-[11px] font-bold text-white transition flex items-center justify-center gap-1">
+                            Biofertilize <i class="fa-solid fa-circle-check text-soilAccent text-xs"></i>
+                        </button>
+                        <button onclick="setCategory('Bioremediation')" id="cat-Bioremediation" class="cat-btn w-full text-center bg-soilCard border border-gray-800 py-2.5 px-2 rounded-xl text-[11px] font-bold text-gray-400 transition flex items-center justify-center gap-1">
+                            Bioremediate <i class="fa-solid fa-circle opacity-0"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[9px] font-bold text-gray-400 uppercase tracking-wider mb-2">Target Variable</label>
+                    <div id="subContainer" class="flex flex-col gap-1.5"></div>
+                </div>
+
+                <div>
+                    <label class="block text-[9px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">Total Land Area</label>
+                    <div class="relative">
+                        <input type="number" id="acresInput" value="250" class="w-full bg-soilCard border border-gray-800 rounded-xl px-4 py-2.5 text-white font-black text-xs focus:outline-none focus:border-soilAccent">
+                        <span class="absolute right-4 top-3 text-[10px] font-black text-gray-500 uppercase">Acres</span>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="startSimulation()" class="w-full mt-6 bg-soilAccent hover:bg-green-600 text-soilDark font-black py-3 rounded-xl transition flex items-center justify-center gap-2 text-sm shadow-md shrink-0">
+                <i class="fa-solid fa-microscope text-xs"></i> Run Analysis
+            </button>
+        </section>
+
+        <section id="page2" class="page-view w-full bg-soilGray p-5 rounded-2xl border border-gray-800 shadow-2xl flex-col justify-between h-full min-h-[78vh] max-h-[82vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-3 border-b border-gray-800 pb-3 shrink-0 gap-2">
+                <h2 class="text-[11px] font-black text-white tracking-widest uppercase flex items-center gap-1.5 leading-tight">
+                    <i class="fa-solid fa-dna text-soilAccent"></i> Native Metagenomic Analysis
+                </h2>
+                <div id="statusTag" class="bg-yellow-500/10 text-yellow-500 border border-yellow-500/20 px-2.5 py-1 rounded-full text-[8px] font-black uppercase tracking-wider animate-pulse shrink-0">
+                    Sequencing...
+                </div>
+            </div>
+
+            <div class="space-y-3 flex-grow flex flex-col justify-center">
+                <div class="bg-soilCard p-3 rounded-xl border border-gray-800 flex items-center gap-3">
+                    <div class="relative w-20 h-20 shrink-0">
+                        <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
+                            <circle class="text-gray-800" stroke-width="3.5" stroke="currentColor" fill="none" r="15.9155" cx="18" cy="18" />
+                            <circle id="strainChart1" class="text-soilAccent transition-all duration-700" stroke-dasharray="0, 100" stroke-dashoffset="0" stroke-width="4" stroke="currentColor" fill="none" r="15.9155" cx="18" cy="18" />
+                            <circle id="strainChart2" class="text-emerald-500 transition-all duration-700" stroke-dasharray="0, 100" stroke-dashoffset="0" stroke-width="4" stroke="currentColor" fill="none" r="15.9155" cx="18" cy="18" />
+                            <circle id="strainChart3" class="text-cyan-400 transition-all duration-700" stroke-dasharray="0, 100" stroke-dashoffset="0" stroke-width="4" stroke="currentColor" fill="none" r="15.9155" cx="18" cy="18" />
+                            <circle id="strainChart4" class="text-amber-400 transition-all duration-700" stroke-dasharray="0, 100" stroke-dashoffset="0" stroke-width="4" stroke="currentColor" fill="none" r="15.9155" cx="18" cy="18" />
+                        </svg>
+                        <div class="absolute inset-0 flex items-center justify-center text-[11px] font-black text-white font-mono" id="strainPercent">0%</div>
+                    </div>
+                    <div class="flex-grow text-[9.5px] space-y-1 font-mono">
+                        <div class="flex justify-between items-center"><span class="text-gray-400 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-soilAccent shrink-0"></span><i>P. putida</i></span><span id="strain1Val" class="font-bold text-white">--</span></div>
+                        <div class="flex justify-between items-center"><span class="text-gray-400 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span><i>B. megaterium</i></span><span id="strain2Val" class="font-bold text-white">--</span></div>
+                        <div class="flex justify-between items-center"><span class="text-gray-400 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-cyan-400 shrink-0"></span><i>A. vinelandii</i></span><span id="strain3Val" class="font-bold text-white">--</span></div>
+                        <div class="flex justify-between items-center"><span class="text-gray-400 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"></span><i>R. leguminosarum</i></span><span id="strain4Val" class="font-bold text-white">--</span></div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-soilCard p-3 rounded-xl border border-gray-800 flex flex-col items-center justify-center relative overflow-hidden min-h-[150px]">
+                        <div class="text-[7px] font-black text-soilAccent uppercase tracking-widest mb-2">Petri Culture</div>
+                        <div class="relative w-24 h-24 rounded-full border-2 border-gray-700/80 overflow-hidden bg-soilDark petri-grid shadow-inner">
+                            <div id="petriRing" class="absolute inset-0.5 rounded-full ring-0 ring-soilAccent/0 transition-all duration-700"></div>
+                            <span class="petri-colony" data-i="0" style="top:20%; left:24%; --c:#3A8E41;"></span>
+                            <span class="petri-colony" data-i="1" style="top:30%; left:60%; --c:#10b981;"></span>
+                            <span class="petri-colony" data-i="2" style="top:55%; left:28%; --c:#22d3ee;"></span>
+                            <span class="petri-colony" data-i="3" style="top:62%; left:62%; --c:#fbbf24;"></span>
+                            <span class="petri-colony" data-i="4" style="top:42%; left:46%; --c:#84cc16;"></span>
+                            <span class="petri-colony" data-i="5" style="top:74%; left:48%; --c:#06b6d4;"></span>
+                            <span class="petri-colony" data-i="6" style="top:18%; left:48%; --c:#10b981;"></span>
+                            <span class="petri-colony" data-i="7" style="top:50%; left:72%; --c:#3A8E41;"></span>
+                        </div>
+                        <p class="text-[8px] text-gray-500 mt-2 uppercase tracking-widest font-bold">Live Culture</p>
+                    </div>
+
+                    <div class="bg-soilCard p-3 rounded-xl border border-gray-800 flex flex-col items-center justify-center relative overflow-hidden text-center min-h-[150px]">
+                        <div class="absolute top-1.5 right-1.5 bg-soilAccent/10 text-soilAccent border border-soilAccent/20 text-[7px] font-black tracking-widest px-1.5 py-0.5 rounded uppercase">
+                            IP
+                        </div>
+                        <div class="text-[7px] font-black text-soilAccent uppercase tracking-widest mb-2">Plasmid Vector</div>
+                        <div class="relative w-20 h-20 flex items-center justify-center my-1">
+                            <div class="absolute inset-0 rounded-full border-2 border-gray-800 flex items-center justify-center">
+                                <div class="absolute top-0 w-8 h-1.5 bg-orange-400 rounded-full text-[6px] text-soilDark font-black flex items-center justify-center">KanR</div>
+                            </div>
+                            <span id="plasmidName" class="text-[10px] font-black text-soilAccent font-mono">pBIO-SCAN</span>
+                            <div id="transformationGlow" class="absolute inset-0 bg-soilAccent/10 rounded-full filter blur-xl opacity-0 transition-opacity duration-700"></div>
+                        </div>
+                        <p id="labProgressText" class="text-[8px] text-gray-400 mt-1 font-medium leading-tight px-1">Awaiting mapping...</p>
+                    </div>
+                </div>
+
+                <div class="bg-soilDark p-3 rounded-xl border border-gray-800 flex flex-col h-24 shrink-0">
+                    <div class="text-[8px] font-bold text-soilAccent uppercase tracking-wider mb-1"><i class="fa-solid fa-robot"></i> Azure AI Agent</div>
+                    <div id="terminalLog" class="terminal-scroll flex-grow text-[9px] font-mono text-green-400/90 space-y-1 overflow-y-auto pr-1">
+                        <div class="text-gray-600">&gt; Awaiting payloads...</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="page3" class="page-view w-full bg-soilGray p-6 rounded-2xl border border-gray-800 shadow-2xl flex-col justify-between h-full min-h-[78vh] max-h-[82vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-2 border-b border-gray-800 pb-3 shrink-0">
+                <h2 class="text-sm font-black text-white flex items-center gap-1.5"><i class="fa-solid fa-chart-pie text-soilAccent"></i> ROI Results</h2>
+                <button onclick="restartMVP()" class="bg-soilCard border border-gray-800 px-3 py-1.5 rounded-xl text-[9px] font-black uppercase text-gray-400 flex items-center gap-1.5 transition hover:bg-gray-800">
+                    <i class="fa-solid fa-rotate-right"></i> Reset
+                </button>
+            </div>
+
+            <div class="flex-grow flex flex-col justify-between py-4 space-y-6">
+
+                <div class="grid grid-cols-2 gap-6 items-end px-1 shrink-0">
+                    <div class="flex flex-col items-center w-full">
+                        <div class="h-12 flex items-end mb-2 animate-pulse-slow text-amber-800/50">
+                            <svg class="w-7 h-9" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C11.5 5 9 7 9 10c0 2 1.5 3.5 3 3.5s3-1.5 3-3.5c0-3-2.5-5-3-8zm-2 11c-2 0-4 2-4 5s2 4 4 4 3-1 3-3c0-3-1-6-3-6z" opacity="0.4"/><path d="M12 22v-9" stroke="currentColor" stroke-width="2"/></svg>
+                        </div>
+                        <div class="w-full bg-soilDark border border-gray-800 rounded-t-2xl p-2.5 h-44 flex flex-col justify-end shadow-inner">
+                            <div class="w-full flex flex-col justify-end h-full rounded-lg overflow-hidden font-mono text-[9px] font-bold text-center">
+                                <div class="bg-gray-600 h-[35%] flex items-center justify-center text-gray-200">Margin<br>35%</div>
+                                <div class="bg-red-950/80 border-t border-red-900/45 text-red-300 h-[65%] flex items-center justify-center">Chem<br>65%</div>
+                            </div>
+                        </div>
+                        <span class="text-[9px] font-black text-gray-500 uppercase tracking-wider mt-2">Traditional</span>
+                    </div>
+
+                    <div class="flex flex-col items-center w-full">
+                        <div class="h-12 flex items-end mb-2 text-soilAccent animate-bounce" style="animation-duration: 2s;">
+                            <svg class="w-9 h-11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C12 2 4 8 4 13C4 16.866 7.13401 20 11 20C11.33 20 11.66 19.98 11.99 19.93C11.19 18.23 11 16.21 11 14C11 10.5 12.5 7.5 14 5C13.2 3.5 12 2 12 2Z"/><path d="M13 14C13 17.5 14.5 19.5 17 21C18.5 19 19 17 19 15C19 12 17.5 10 16 8C16 11 14.5 12.5 13 14Z" opacity="0.8"/></svg>
+                        </div>
+                        <div class="w-full bg-soilDark border border-soilAccent/30 rounded-t-2xl p-2.5 h-44 flex flex-col justify-end shadow-[0_0_15px_rgba(58,142,65,0.1)]">
+                            <div class="w-full flex flex-col justify-end h-full rounded-lg overflow-hidden font-mono text-[9px] font-bold text-center relative">
+                                <div class="bg-chartBlue text-white h-[85%] flex items-center justify-center">BioSoil<br>85%</div>
+                                <div class="bg-chartBrown border-t border-amber-900/40 text-amber-200 h-[15%] flex items-center justify-center">BioInput<br>15%</div>
+                            </div>
+                        </div>
+                        <span class="text-[9px] font-black text-soilAccent uppercase tracking-wider mt-2">BioSoil</span>
+                    </div>
+                </div>
+
+                <div class="space-y-3 flex-grow flex flex-col justify-end shrink-0">
+                    <div class="bg-soilDark/60 p-3.5 rounded-xl border border-gray-800 flex justify-between items-center shadow-md">
+                        <span class="text-[10px] font-black uppercase tracking-wider text-gray-400">Chemicals Saved</span>
+                        <div class="text-right">
+                            <div id="kpiAhorro" class="text-lg font-black font-mono text-white tracking-tight">$0</div>
+                            <div id="kpiAhorroPct" class="text-[10px] font-bold text-soilAccent">35.5% Saved</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gradient-to-br from-soilDark to-soilGray p-3 rounded-xl border border-soilAccent/30 shadow-[0_0_20px_rgba(58,142,65,0.12)]">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-[9px] font-black uppercase tracking-widest text-soilAccent flex items-center gap-1.5">
+                                <i class="fa-solid fa-chart-line text-[10px]"></i> 5-Year Cumulative Profit Projection
+                            </span>
+                            <span class="text-[7px] font-mono text-gray-500 uppercase tracking-wider">Compounding</span>
+                        </div>
+                        <div class="grid grid-cols-5 gap-1.5">
+                            <div class="bg-soilCard p-1.5 rounded-lg border border-gray-800 text-center">
+                                <div class="text-[7px] font-black uppercase tracking-wider text-gray-500">Y1</div>
+                                <div id="y1Val" class="text-[10px] font-black font-mono text-white tracking-tight mt-0.5">$0</div>
+                            </div>
+                            <div class="bg-soilCard p-1.5 rounded-lg border border-gray-800 text-center">
+                                <div class="text-[7px] font-black uppercase tracking-wider text-gray-500">Y2</div>
+                                <div id="y2Val" class="text-[10px] font-black font-mono text-white tracking-tight mt-0.5">$0</div>
+                            </div>
+                            <div class="bg-soilCard p-1.5 rounded-lg border border-gray-800 text-center">
+                                <div class="text-[7px] font-black uppercase tracking-wider text-gray-500">Y3</div>
+                                <div id="y3Val" class="text-[10px] font-black font-mono text-white tracking-tight mt-0.5">$0</div>
+                            </div>
+                            <div class="bg-soilCard p-1.5 rounded-lg border border-gray-800 text-center">
+                                <div class="text-[7px] font-black uppercase tracking-wider text-gray-500">Y4</div>
+                                <div id="y4Val" class="text-[10px] font-black font-mono text-white tracking-tight mt-0.5">$0</div>
+                            </div>
+                            <div class="bg-amber-500/10 p-1.5 rounded-lg border-2 border-amber-400/70 text-center shadow-[0_0_12px_rgba(251,191,36,0.3)]">
+                                <div class="text-[7px] font-black uppercase tracking-wider text-amber-400">Y5</div>
+                                <div id="y5Val" class="text-[10px] font-black font-mono text-amber-300 tracking-tight mt-0.5">$0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-soilDark/60 p-3.5 rounded-xl border border-gray-800 flex justify-between items-center shadow-md">
+                        <span class="text-[10px] font-black uppercase tracking-wider text-gray-400">Yield Increase</span>
+                        <div class="text-right">
+                            <div id="kpiYield" class="text-lg font-black font-mono text-soilAccent tracking-tight">+18.2%</div>
+                            <div class="text-[9px] font-semibold text-gray-500">Range: +15% to +20%</div>
+                        </div>
+                    </div>
+                    <div class="bg-soilDark/60 p-3.5 rounded-xl border border-gray-800 flex justify-between items-center shadow-md">
+                        <span class="text-[10px] font-black uppercase tracking-wider text-gray-400">Microbiome Health</span>
+                        <div class="text-right text-sm font-black text-blue-400 font-mono tracking-wide">
+                            20% <i class="fa-solid fa-arrow-right text-[10px] mx-1 text-gray-500"></i> 85%
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="border-t border-gray-800 bg-soilGray/40 px-6 py-3.5 text-center text-[9px] text-gray-500 font-mono shrink-0">
+        BioSoil Digital Twin • Red Bull Basement MVP
+    </footer>
+
+    <script>
+        const subData = {
+            Biofertilization: ['Nitrogen Fixation', 'Phosphorus Solubilization', 'Phytohormones'],
+            Bioremediation: ['Nitrites Degradation', 'Pesticides Breakdown']
+        };
+
+        let activeCrop = 'Vineyards';
+        let activeCategory = 'Biofertilization';
+        let activeSub = 'Nitrogen Fixation';
+
+        function setCrop(crop) {
+            document.querySelectorAll('.crop-btn').forEach(b => {
+                b.className = 'crop-btn bg-soilCard border border-gray-800 py-2.5 px-2 rounded-xl text-[10px] font-bold text-gray-400 flex flex-col items-center gap-1.5 transition';
+                b.querySelector('i').classList.remove('text-soilAccent');
+            });
+            const activeBtn = document.getElementById(`btn-${crop}`);
+            activeBtn.className = 'crop-btn bg-soilCard border-2 border-soilAccent py-2.5 px-2 rounded-xl text-[10px] font-bold text-white flex flex-col items-center gap-1.5 transition shadow-lg';
+            activeBtn.querySelector('i').classList.add('text-soilAccent');
+            activeCrop = crop;
+        }
+
+        function setCategory(cat) {
+            document.querySelectorAll('.cat-btn').forEach(b => {
+                b.className = 'cat-btn w-full text-center bg-soilCard border border-gray-800 py-2.5 px-2 rounded-xl text-[11px] font-bold text-gray-400 transition flex items-center justify-center gap-1';
+                b.querySelector('i').className = 'fa-solid fa-circle opacity-0';
+            });
+            const activeBtn = document.getElementById(`cat-${cat}`);
+            activeBtn.className = 'cat-btn w-full text-center bg-soilCard border-2 border-soilAccent py-2.5 px-2 rounded-xl text-[11px] font-bold text-white transition flex items-center justify-center gap-1 shadow-md';
+            activeBtn.querySelector('i').className = 'fa-solid fa-circle-check text-soilAccent text-xs';
+
+            activeCategory = cat;
+            renderSubchips();
+        }
+
+        function renderSubchips() {
+            const container = document.getElementById('subContainer');
+            container.innerHTML = '';
+            subData[activeCategory].forEach((sub, idx) => {
+                const isFirst = idx === 0;
+                if(isFirst) activeSub = sub;
+
+                const btn = document.createElement('button');
+                btn.id = `sub-${idx}`;
+                btn.className = `w-full text-left p-2.5 rounded-xl text-[11px] font-bold transition border ${isFirst ? 'bg-soilGreen/30 border-soilAccent text-white' : 'bg-soilCard border-gray-800 text-gray-400'}`;
+                btn.textContent = sub;
+                btn.onclick = () => {
+                    document.querySelectorAll('[id^="sub-"]').forEach(b => {
+                        b.className = 'w-full text-left p-2.5 rounded-xl text-[11px] font-bold transition bg-soilCard border border-gray-800 text-gray-400';
+                    });
+                    btn.className = 'w-full text-left p-2.5 rounded-xl text-[11px] font-bold transition bg-soilGreen/30 border-soilAccent text-white';
+                    activeSub = sub;
+                };
+                container.appendChild(btn);
+            });
+        }
+        renderSubchips();
+
+        function startSimulation() {
+            const acres = document.getElementById('acresInput').value || 250;
+            switchPage('page2');
+
+            let targetCodeName = 'pBIO-NFIX';
+            if(activeSub.includes('Phosphorus')) targetCodeName = 'pBIO-PHOS';
+            if(activeSub.includes('Phyto')) targetCodeName = 'pBIO-HOR';
+            if(activeSub.includes('Nitrites')) targetCodeName = 'pBIO-NAHR';
+            if(activeSub.includes('Pesticides')) targetCodeName = 'pBIO-PEST';
+
+            const logs = [
+                { t: 0, msg: "&gt; Secure link to Azure GenAI ok." },
+                { t: 600, msg: `&gt; Loading data for ${activeCrop}...` },
+                { t: 1400, msg: "&gt; Sequencing core sample microbiome..." },
+                { t: 2600, msg: "&gt; Matching proprietary DNA Registry..." },
+                { t: 3600, msg: `&gt; [IP Vault] Custom vector assembly...` },
+                { t: 4600, msg: `&gt; Verifying structural expression cassette...` },
+                { t: 5600, msg: "&gt; Transformation model active." }
+            ];
+
+            const terminal = document.getElementById('terminalLog');
+            terminal.innerHTML = '';
+            logs.forEach(item => {
+                setTimeout(() => {
+                    const line = document.createElement('div');
+                    line.innerHTML = item.msg;
+                    if(item.msg.includes('BioSoil') || item.msg.includes('Vault') || item.msg.includes('active')) line.className = "text-soilAccent font-bold";
+                    terminal.appendChild(line);
+                    terminal.scrollTop = terminal.scrollHeight;
+                }, item.t);
+            });
+
+            let currentPct = 0;
+            const interval = setInterval(() => {
+                currentPct += 1;
+                if(currentPct > 100) currentPct = 100;
+                document.getElementById('strainPercent').textContent = `${currentPct}%`;
+
+                if(currentPct >= 100) {
+                    clearInterval(interval);
+
+                    const segs = [
+                        { id: 'strainChart1', valId: 'strain1Val', pct: 34.2 },
+                        { id: 'strainChart2', valId: 'strain2Val', pct: 28.5 },
+                        { id: 'strainChart3', valId: 'strain3Val', pct: 21.1 },
+                        { id: 'strainChart4', valId: 'strain4Val', pct: 16.2 }
+                    ];
+                    let cumulative = 0;
+                    segs.forEach(s => {
+                        const el = document.getElementById(s.id);
+                        el.setAttribute('stroke-dasharray', `${s.pct}, ${100 - s.pct}`);
+                        el.setAttribute('stroke-dashoffset', `${-cumulative}`);
+                        document.getElementById(s.valId).textContent = `${s.pct}%`;
+                        cumulative += s.pct;
+                    });
+
+                    const colonies = document.querySelectorAll('.petri-colony');
+                    colonies.forEach((c, idx) => {
+                        setTimeout(() => c.classList.add('active'), idx * 120);
+                    });
+                    const ring = document.getElementById('petriRing');
+                    if(ring) ring.className = 'absolute inset-0.5 rounded-full ring-2 ring-soilAccent/40 transition-all duration-700';
+
+                    const status = document.getElementById('statusTag');
+                    status.textContent = 'Querying IP...';
+                    status.className = 'bg-orange-500/10 text-orange-400 border border-orange-500/20 px-4 py-0.5 rounded-full text-[8px] font-black uppercase tracking-wider animate-pulse';
+                    document.getElementById('labProgressText').textContent = 'Scanning BioSoil gene bank...';
+
+                    let spinCounter = 0;
+                    const plasmidTextElement = document.getElementById('plasmidName');
+
+                    const spinInterval = setInterval(() => {
+                        const randomNum = Math.floor(100 + Math.random() * 900);
+                        plasmidTextElement.textContent = `pBIO-${randomNum}`;
+                        spinCounter++;
+
+                        if(spinCounter >= 15) {
+                            clearInterval(spinInterval);
+                            plasmidTextElement.textContent = targetCodeName;
+
+                            status.textContent = 'Engineering...';
+                            status.className = 'bg-blue-500/10 text-blue-400 border border-blue-500/20 px-2 py-0.5 rounded-full text-[8px] font-black uppercase';
+                            document.getElementById('labProgressText').textContent = `Chassis engineered with ${targetCodeName}.`;
+                            document.getElementById('transformationGlow').style.opacity = '1';
+
+                            setTimeout(() => {
+                                const traditionalCost = acres * 220;
+                                const savedPct = 35.5; 
+                                const totalSavedMoney = Math.round(traditionalCost * (savedPct / 100));
+                                const randomYield = (Math.random() * (20.0 - 15.0) + 15.0).toFixed(1);
+
+                                document.getElementById('kpiAhorro').textContent = `$${totalSavedMoney.toLocaleString()}`;
+                                document.getElementById('kpiAhorroPct').textContent = `${savedPct}% Saved`;
+                                document.getElementById('kpiYield').textContent = `+${randomYield}%`;
+
+                                const yearMultipliers = [null, null, 2.1, 1.35, 1.15, 1.10];
+                                let benefit = 0;
+                                for (let y = 1; y <= 5; y++) {
+                                    if (y === 1) benefit = acres * 78.1;
+                                    else benefit = benefit * yearMultipliers[y];
+                                    document.getElementById(`y${y}Val`).textContent = `$${Math.round(benefit).toLocaleString()}`;
+                                }
+
+                                switchPage('page3');
+                            }, 1800);
+                        }
+                    }, 60);
+                }
+            }, 70);
+        }
+
+        function switchPage(pageId) {
+            document.querySelectorAll('.page-view').forEach(p => p.classList.remove('active-view'));
+            document.getElementById(pageId).classList.add('active-view');
+        }
+
+        function restartMVP() {
+            switchPage('page1');
+            document.getElementById('strainPercent').textContent = '0%';
+            ['strainChart1','strainChart2','strainChart3','strainChart4'].forEach(id => {
+                const el = document.getElementById(id);
+                el.setAttribute('stroke-dasharray', '0, 100');
+                el.setAttribute('stroke-dashoffset', '0');
+            });
+            ['strain1Val','strain2Val','strain3Val','strain4Val'].forEach(id => {
+                document.getElementById(id).textContent = '--';
+            });
+            document.querySelectorAll('.petri-colony').forEach(c => c.classList.remove('active'));
+            const ring = document.getElementById('petriRing');
+            if(ring) ring.className = 'absolute inset-0.5 rounded-full ring-0 ring-soilAccent/0 transition-all duration-700';
+            document.getElementById('transformationGlow').style.opacity = '0';
+            document.getElementById('plasmidName').textContent = 'pBIO-SCAN';
+            document.getElementById('statusTag').textContent = 'Sequencing...';
+            document.getElementById('statusTag').className = 'bg-yellow-500/10 text-yellow-500 border border-yellow-500/20 px-2.5 py-1 rounded-full text-[8px] font-black uppercase tracking-wider animate-pulse shrink-0';
+            document.getElementById('labProgressText').textContent = 'Awaiting mapping...';
+        }
+    </script>
+</body>
+</html>
